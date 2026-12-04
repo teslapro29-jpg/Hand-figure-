@@ -1,415 +1,590 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#05060d">
-<title>Hand Control Magic</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-:root{--bg:#05060d;--fg:#f4f1ff;--glass:rgba(18,14,30,.62)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
-video,canvas{position:fixed;inset:0;width:100%;height:100%}
-video{object-fit:cover;transform:scaleX(-1);filter:brightness(.42) saturate(.8)}
-canvas{pointer-events:none}
-#toast{position:fixed;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);padding:9px 18px;border-radius:20px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff2a;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#side{position:fixed;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
-#side button{width:48px;height:48px;padding:0;border-radius:50%;font-size:20px;background:var(--glass);border:1px solid #ffffff22;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#side button.on{background:#e5304a}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 48%,#05060dd0)}
-#top,#hint,#toast,#side,#bar,#start{z-index:2}
-.logo{font:900 21px/1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;background:linear-gradient(90deg,#ffe36b,#ff7a1a 55%,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent}
-#top{position:fixed;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-#fps{font-size:12px;opacity:.6}
-#hint{position:fixed;left:0;right:0;bottom:calc(82px + env(safe-area-inset-bottom));text-align:center;font-size:13px;padding:0 16px;opacity:.9;text-shadow:0 1px 8px #000}
-#bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:24px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff22;max-width:calc(100% - 16px);overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
-button{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:0;border-radius:18px;padding:10px 13px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-button.on{background:linear-gradient(135deg,#ff8a1f,#ff3d8b);color:#fff}
-button:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
-#start{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#1a103080,#05060df2);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .6s}
-#start.hide{opacity:0;pointer-events:none}
-#start h1{margin:0;font:900 clamp(36px,10vw,68px)/.95 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;background:linear-gradient(180deg,#fff2a8,#ff9a1f 55%,#ff3d6e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px #ff7a1a66)}
-#start p{margin:0;max-width:32ch;opacity:.8}
-#go{padding:16px 42px;font-size:18px;font-weight:800;border-radius:32px;background:linear-gradient(135deg,#ffae2b,#ff4d6d);color:#fff;box-shadow:0 10px 34px #ff6a2a66}
-#msg{min-height:1.4em;font-size:13px;color:#ffc9a0}
-@media (prefers-reduced-motion:reduce){#start{transition:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#03050a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>3D Zarrachalar & Qo'l Imo-ishorasi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #03050a; font-family: system-ui, -apple-system, sans-serif; color: #e2e8f0;
+    }
+    canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    video#cam {
+      position: fixed; bottom: 14px; right: 14px; width: 108px; height: 144px;
+      object-fit: cover; border-radius: 12px; border: 1.5px solid rgba(74, 222, 128, 0.45);
+      transform: scaleX(-1); opacity: 0.72; z-index: 15; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    #hud {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-right {
+      display: flex; align-items: center; gap: 8px; pointer-events: auto;
+    }
+    .pill {
+      pointer-events: auto;
+      background: rgba(10, 16, 28, 0.72); backdrop-filter: blur(10px);
+      border: 1px solid rgba(74, 222, 128, 0.28); border-radius: 999px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; color: #d1fae5;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .dot.warn { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    #controls {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 8px; flex-wrap: nowrap;
+      background: rgba(10, 16, 28, 0.78); backdrop-filter: blur(12px);
+      padding: 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+      max-width: calc(100vw - 24px); overflow-x: auto;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: #94a3b8;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #22c55e, #eab308);
+      color: #03050a; box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    .action-btn {
+      cursor: pointer; background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.5); color: #86efac;
+    }
+    .action-btn:active { transform: scale(0.96); }
+    #rotBtn {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+    }
+    #modeToast {
+      position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fef08a; padding: 5px 14px; border-radius: 999px; font-size: 12px;
+      font-weight: 600; letter-spacing: 0.3px; z-index: 18; pointer-events: none;
+    }
+
+    /* Yonbosh (Landscape) rejimda elementlarni ixchamlashtirish */
+    @media (orientation: landscape) {
+      #hud { top: 10px; left: 16px; right: 16px; }
+      #controls { bottom: 10px; padding: 5px; }
+      #modeToast { bottom: 54px; }
+      video#cam { width: 136px; height: 102px; bottom: 10px; right: 16px; }
+    }
+  </style>
 </head>
 <body>
-<video id="v" playsinline muted autoplay></video>
-<canvas id="sk"></canvas>
-<canvas id="tr"></canvas>
-<div id="top"><span class="logo">Hand Control Magic</span><span id="fps"></span></div>
-<div id="hint"></div>
-<div id="toast"></div>
-<div id="side"><button id="snap" aria-label="Rasm">📸</button><button id="rec" aria-label="Video yozish">⏺</button><button id="snd" aria-label="Ovoz">🔊</button></div>
-<nav id="bar" aria-label="Boshqaruv">
-  <button data-m="0" class="on">✨ Zarra</button>
-  <button data-m="1">🔷 Prizma</button>
-  <button data-m="2">✍️ Chiz</button>
-  <button id="shape">🌀 Shakl</button>
-  <button id="color">🎨 Rang</button>
-  <button id="skel" class="on">🖐 Skelet</button>
-  <button id="cam">🔄 Kamera</button>
-</nav>
-<div id="start">
-  <h1>Hand Control<br>Magic</h1>
-  <p>Qo‘lingiz bilan zarralar va 3D shakllarni boshqaring.</p>
-  <button id="go">Kamerani yoqish</button>
-  <div id="msg"></div>
-</div>
+  <canvas id="scene"></canvas>
+  <video id="cam" autoplay playsinline muted></video>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
-<script>
-(()=>{
-'use strict';
-const $=s=>document.querySelector(s),video=$('#v');
-const mobile=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||innerWidth<700;
-let W=innerWidth,H=innerHeight,mode=0,shapeI=0,palI=0,mix=1,showSk=true,hs=[],lastSeen=0,hands=null;
-const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'',l=g&&g.getExtension('WEBGL_lose_context');l&&l.loseContext();return r}catch(e){return ''}})();
-const low=mobile&&(/Mali-(T|G[1-6]\d\b)|Adreno.*\b[3-5]\d\d\b|PowerVR/i.test(gpu)||(navigator.hardwareConcurrency||8)<=6);
-let dpr=Math.min(devicePixelRatio||1,low?1.25:mobile?1.5:2);const SZ=low?128:mobile?192:256,N=SZ*SZ;
-const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*Math.random())};
+  <div id="hud">
+    <div class="pill">
+      <span class="dot warn" id="statusDot"></span>
+      <span id="statusText">Offline tayyor • Sensor rejim</span>
+    </div>
+    <div class="hud-right">
+      <button class="pill action-btn" id="rotBtn" onclick="toggleLandscape()">🔄 Yonbosh</button>
+      <button class="pill action-btn" id="camBtn" onclick="toggleCamera()">📷 Kamera AI</button>
+    </div>
+  </div>
 
-/* ---------- Three.js sahna (piksel koordinatalari) ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(dpr);renderer.setSize(W,H);
-document.body.insertBefore(renderer.domElement,$('#sk'));
-const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(0,W,H,0,-3000,3000);
+  <div id="modeToast">🖐️ Ochiq kaft: Lotus Sfera</div>
 
-/* ---------- Zarralar: GPGPU fizika (65 000 zarra) · curl-noise oqim · barmoq bilan itarish ---------- */
-const A=new Float32Array(N*4),B=new Float32Array(N*4),I0=new Float32Array(N*4);
-for(let k=0;k<N;k++){A[k*4+3]=B[k*4+3]=Math.random();I0[k*4]=Math.random()*W;I0[k*4+1]=Math.random()*H;I0[k*4+2]=(Math.random()-.5)*200}
-const mkT=a=>{const t=new THREE.DataTexture(a,SZ,SZ,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t};
-const tA=mkT(A),tB=mkT(B);let fl=renderer.extensions.has('EXT_color_buffer_float');
-const RT=()=>new THREE.WebGLRenderTarget(SZ,SZ,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,type:fl?THREE.FloatType:THREE.HalfFloatType,depthBuffer:false,stencilBuffer:false});
-let P,V,pi=0,simOK=true;
-const gl=renderer.getContext(),build=()=>{if(P)P.concat(V).forEach(r=>r.dispose());P=[RT(),RT()];V=[RT(),RT()]},okFB=()=>{renderer.setRenderTarget(P[0]);const k=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;renderer.setRenderTarget(null);return k};
-build();if(!okFB()){fl=false;build();simOK=okFB()}
-const U={uMix:{value:1},uT:{value:0},uS:{value:200},uB:{value:0},uPx:{value:dpr},uC:{value:new THREE.Vector3()},uRot:{value:new THREE.Matrix3()},
- c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()},
- tP:{value:null},tV:{value:null},tA:{value:tA},tB:{value:tB},uDt:{value:.016},uTurb:{value:1},uR:{value:70},uTipN:{value:0},uTip:{value:Array.from({length:10},()=>new THREE.Vector2())}};
-const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qm=new THREE.Mesh(new THREE.PlaneGeometry(2,2));qs.add(qm);
-const mkM=(f,u)=>new THREE.ShaderMaterial({uniforms:u||U,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',fragmentShader:f,depthTest:false,depthWrite:false});
-function pass(m,rt){qm.material=m;renderer.setRenderTarget(rt);renderer.render(qs,qc);renderer.setRenderTarget(null)}
-const velM=mkM(`varying vec2 vUv;uniform sampler2D tP,tV,tA,tB;uniform float uMix,uDt,uT,uS,uB,uTurb,uR,uTipN;uniform vec3 uC;uniform mat3 uRot;uniform vec2 uTip[10];
-vec3 pot(vec3 p){return vec3(sin(p.y*1.3+uT*.3)+cos(p.z*1.7),sin(p.z*1.1+uT*.2)+cos(p.x*1.9),sin(p.x*1.5-uT*.25)+cos(p.y*2.1));}
-vec3 pot2(vec3 p){return pot(p)+.5*pot(p*2.07+vec3(3.1,1.7,2.3));}
-vec3 curl(vec3 p){const float e=.02;vec3 dx=pot2(p+vec3(e,0,0))-pot2(p-vec3(e,0,0)),dy=pot2(p+vec3(0,e,0))-pot2(p-vec3(0,e,0)),dz=pot2(p+vec3(0,0,e))-pot2(p-vec3(0,0,e));return vec3(dy.z-dz.y,dz.x-dx.z,dx.y-dy.x)/(2.*e);}
-void main(){
- vec4 P=texture2D(tP,vUv),Vv=texture2D(tV,vUv),a=texture2D(tA,vUv),b=texture2D(tB,vUv);float r=a.w;
- vec3 sp=mix(a.xyz,b.xyz,smoothstep(0.,1.,uMix));
- float an=uT*(.25+.5*r)/(.35+length(sp.xy))*.8,s=sin(an),c=cos(an);sp.xy=mat2(c,-s,s,c)*sp.xy;
- vec3 f=(uC+uRot*sp*uS-P.xyz)*(3.+r*9.);
- f+=curl(P.xyz*.006+vec3(r*3.))*uTurb*45.;
- f+=normalize(P.xyz-uC+vec3(1e-3,0.,0.))*uB*(350.+r*900.);
- for(int i=0;i<10;i++){if(float(i)>=uTipN)break;vec2 q=P.xy-uTip[i];float l=length(q)+1.;f.xy+=q/l*exp(-l*l/(uR*uR))*650.;}
- vec3 v=(Vv.xyz+f*uDt)*exp(-uDt*(2.6+r*1.5));
- v*=min(1.,1500./max(length(v),1.));
- gl_FragColor=vec4(v,1.);}`);
-const posM=mkM('varying vec2 vUv;uniform sampler2D tP,tV;uniform float uDt;void main(){gl_FragColor=vec4(texture2D(tP,vUv).xyz+texture2D(tV,vUv).xyz*uDt,1.);}');
-{const cm=mkM('varying vec2 vUv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vUv);}',{t:{value:mkT(I0)}});pass(cm,P[0]);pass(cm,P[1])}
-U.tP.value=P[0].texture;U.tV.value=V[0].texture;
-const mkR=h=>new THREE.ShaderMaterial({uniforms:Object.assign({},U,{uHalo:{value:h}}),transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
-vertexShader:`attribute vec2 aUv;uniform sampler2D tP,tV,tA;uniform float uS,uT,uPx,uHalo;uniform vec3 c1,c2,c3,uC;varying vec3 vC;varying float vA;
-void main(){
- vec3 q=texture2D(tP,aUv).xyz;float sp=length(texture2D(tV,aUv).xyz),r=texture2D(tA,aUv).w;
- float pz=1./(1.-clamp(q.z/(uS*1.8+1.),-.8,.8)*.4);
- float t=clamp(length(q-uC)/(uS*1.1+1.),0.,1.);
- vec3 col=t<.5?mix(c1,c2,t*2.):mix(c2,c3,t*2.-1.);
- vC=col*(.75+.5*r)+vec3(1.,.9,.8)*clamp(sp/900.,0.,.6);
- vA=(.5+.5*r)*(.7+.3*clamp(q.z/(uS+1.),-1.,1.))*(uHalo>.5?.03:.6);
- gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);
- gl_PointSize=(1.6+r*2.4+sp/450.)*uPx*(.6+uS/700.)*pz*(uHalo>.5?4.5:1.);}`,
-fragmentShader:`uniform float uHalo;varying vec3 vC;varying float vA;
-void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float c=pow(1.-d,3.),h=pow(1.-d,1.5);
- gl_FragColor=uHalo>.5?vec4(vC,h*vA):vec4(vC*(.45+c*1.8)+c*.3,h*vA);}`});
-const geo=new THREE.BufferGeometry(),uvs=new Float32Array(N*2);
-for(let i=0;i<N;i++){uvs[i*2]=(i%SZ+.5)/SZ;uvs[i*2+1]=((i/SZ|0)+.5)/SZ}
-geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));geo.setAttribute('aUv',new THREE.BufferAttribute(uvs,2));
-const ph=new THREE.Points(geo,mkR(1)),pts=new THREE.Points(geo,mkR(0));
-ph.frustumCulled=pts.frustumCulled=false;scene.add(ph);scene.add(pts);
-function sim(dt){
- if(mode!==0||!simOK)return;
- const T=U.uTip.value;let k=0;
- if(performance.now()-lastSeen<400)for(const h of hs)for(const i of[4,8,12,16,20])if(k<10)T[k++].set(h.p[i][0],H-h.p[i][1]);
- U.uTipN.value=k;U.uR.value=Math.max(40,Math.min(W,H)*.09);U.uDt.value=Math.min(dt,.033);U.uTurb.value=1+S.pinch*2;
- const a=pi,b=1-pi;
- U.tP.value=P[a].texture;U.tV.value=V[a].texture;pass(velM,V[b]);
- U.tV.value=V[b].texture;pass(posM,P[b]);pi=b;
- U.tP.value=P[b].texture;U.tV.value=V[b].texture;
-}
+  <div id="controls">
+    <button class="mode-btn active" data-mode="0" onclick="setMode(0)">🖐️ Lotus</button>
+    <button class="mode-btn" data-mode="1" onclick="setMode(1)">✌️ Oqim</button>
+    <button class="mode-btn" data-mode="2" onclick="setMode(2)">✊ Energiya shari</button>
+    <button class="mode-btn" data-mode="3" onclick="setMode(3)">☝️ Qilich yomg'iri</button>
+  </div>
 
-const shapes=[
- o=>{const r=Math.pow(Math.random(),.62),a=((Math.random()*3)|0)*2.0944+r*6.2+gauss()*.22*(1-r*.5);o[0]=Math.cos(a)*r;o[1]=Math.sin(a)*r;o[2]=gauss()*.07*(1.05-r)},
- o=>{const z=Math.random()*2-1,a=Math.random()*6.2832,q=Math.sqrt(1-z*z),r=.85+gauss()*.03;o[0]=q*Math.cos(a)*r;o[1]=q*Math.sin(a)*r;o[2]=z*r},
- o=>{const t=Math.random()*6.2832,k=Math.pow(Math.random(),.35);o[0]=16*Math.pow(Math.sin(t),3)/17*k;o[1]=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17*k+.05;o[2]=gauss()*.12*k},
- o=>{const u=Math.random()*6.2832,v=Math.random()*6.2832,r=.22+gauss()*.02;o[0]=(.7+r*Math.cos(v))*Math.cos(u);o[1]=(.7+r*Math.cos(v))*Math.sin(u);o[2]=r*Math.sin(v)},
- o=>{const t=Math.random()*6.2832,k=Math.pow(Math.random(),.5),R=(.35+.65*Math.pow(Math.abs(Math.cos(2.5*t)),1.6))*k;o[0]=Math.cos(t+1.5708)*R;o[1]=Math.sin(t+1.5708)*R;o[2]=gauss()*.08*k},
- o=>{if(Math.random()<.45){const a=Math.random()*6.2832,r=.7+Math.random()*.35;o[0]=Math.cos(a)*r;o[1]=Math.sin(a)*r*.28;o[2]=Math.sin(a)*r*.2}else{const z=Math.random()*2-1,a=Math.random()*6.2832,q=Math.sqrt(1-z*z);o[0]=q*Math.cos(a)*.42;o[1]=q*Math.sin(a)*.42;o[2]=z*.42}},
- o=>{const h=Math.random()*2-1,a=Math.random()*6.2832,r=.12+.7*(h+1)/2+gauss()*.03;o[0]=Math.cos(a)*r;o[1]=Math.sin(a)*r;o[2]=h*.9},
- o=>{const k=Math.random()*520|0,a=k*2.39996,r=Math.sqrt(k/520);o[0]=Math.cos(a)*r+gauss()*.008;o[1]=Math.sin(a)*r+gauss()*.008;o[2]=Math.sin(r*9)*.12}
-];
-function setShape(i,instant){
- const m=Math.min(1,mix),sm=m*m*(3-2*m),o=[0,0,0];
- for(let k=0;k<N;k++){for(let c=0;c<3;c++)A[k*4+c]=A[k*4+c]*(1-sm)+B[k*4+c]*sm;shapes[i](o);B[k*4]=o[0];B[k*4+1]=o[1];B[k*4+2]=o[2]}
- if(instant)A.set(B);
- tA.needsUpdate=tB.needsUpdate=true;mix=instant?1:0;
-}
-const PAL=[[0xffd24a,0xff5a1a,0xb01cf0],[0xd6ffff,0x2fb4ff,0x4b2bff],[0xeaff7a,0x19e68a,0x0a6ad6],[0xfff0f6,0xff4fa8,0x7a22e0],[0xfff3b0,0xffb020,0xc2410c],[0xb8fff0,0x3df5a0,0x7b5cff]];
-const tc=[new THREE.Color(),new THREE.Color(),new THREE.Color()];
-function setPal(instant){PAL[palI].forEach((h,i)=>{tc[i].setHex(h);if(instant)U['c'+(i+1)].value.copy(tc[i])})}
-setShape(0,true);setPal(true);
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
-/* ---------- 3D prizma (ikki qo‘l orasida) ---------- */
-function mkGeo(seg){const pg=new THREE.CylinderGeometry(1,1,1,seg,28,false);pg.rotateZ(Math.PI/2);
-{const p=pg.attributes.position,c=new Float32Array(p.count*3),k=new THREE.Color();
- for(let i=0;i<p.count;i++){const g=Math.atan2(p.getZ(i),p.getY(i));k.setHSL(.45+.2*(.5+.5*Math.sin(g))+.12*(p.getX(i)+.5),.85,.52);c.set([k.r,k.g,k.b],i*3)}
- pg.setAttribute('color',new THREE.BufferAttribute(c,3));}return pg}
-let pg=mkGeo(3);
-const pm=new THREE.Mesh(pg,new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.9,shininess:120,specular:0xffffff,side:THREE.DoubleSide}));
-const lm=new THREE.LineSegments(new THREE.EdgesGeometry(pg),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));pm.add(lm);
-function mkPrism(seg){pm.geometry.dispose();lm.geometry.dispose();pg=mkGeo(seg);pm.geometry=pg;lm.geometry=new THREE.EdgesGeometry(pg)}
-const pr=new THREE.Group();pr.add(pm);pr.visible=false;scene.add(pr);
-scene.add(new THREE.AmbientLight(0xffffff,.75));
-const l1=new THREE.DirectionalLight(0xffffff,1.1);l1.position.set(-300,400,600);scene.add(l1);
-const l2=new THREE.DirectionalLight(0xff9a40,.6);l2.position.set(400,-200,300);scene.add(l2);
+  <script>
+    // 1. OFFLINE KESHLASH (Inline Service Worker + Cache API)
+    (function setupOfflineCache() {
+      const CACHE_NAME = 'gesture-particles-v3';
+      if ('caches' in window) {
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(location.href, new Response(document.documentElement.outerHTML, {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' }
+          })).catch(() => {});
+        });
+      }
 
-/* ---------- Qo‘l ma’lumotlari ---------- */
-let mir=true;const mapPt=(l,vw,vh)=>{const s=Math.max(W/vw,H/vh),X=l.x*vw*s+(W-vw*s)/2;return[mir?W-X:X,l.y*vh*s+(H-vh*s)/2]};
-function onResults(r){
- const vw=video.videoWidth||640,vh=video.videoHeight||480;
- hs=(r.multiHandLandmarks||[]).map(l=>{
-  const p=l.map(q=>mapPt(q,vw,vh)),d=(a,b)=>Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1]),ps=Math.max(d(0,9),1);
-  let cx=0,cy=0;for(const i of[0,5,9,13,17]){cx+=p[i][0]/5;cy+=p[i][1]/5}
-  const open=Math.min(1,Math.max(0,((d(8,0)+d(12,0)+d(16,0)+d(20,0))/4/ps-1.1)/.8));
-  const pinch=1-Math.min(1,Math.max(0,(d(4,8)/ps-.28)/.55));
-  const ex=[[6,8],[10,12],[14,16],[18,20]].map(a=>d(a[1],0)>d(a[0],0)*1.1),nx=ex.filter(Boolean).length,th=d(4,5)>ps*.62;
-  const g=pinch>.6?'pinch':nx==4?'open':!nx&&!th?'fist':!nx&&th&&p[4][1]<p[3][1]&&p[3][1]<p[2][1]&&p[4][1]<p[2][1]-ps*.3?'thumb':ex[0]&&ex[1]&&!ex[2]&&!ex[3]?'peace':ex[0]&&!ex[1]&&!ex[2]&&!ex[3]?'point':ex[0]&&!ex[1]&&!ex[2]&&ex[3]?'rock':!ex[0]&&!ex[1]&&!ex[2]&&ex[3]&&th?'call':ex[0]&&ex[1]&&ex[2]&&!ex[3]?'three':'';
-  return{p,cx,cy,ps,open,pinch,g,roll:Math.atan2(p[9][0]-p[0][0],p[0][1]-p[9][1])};
- }).sort((a,b)=>a.cx-b.cx);
- lastSeen=performance.now();
-}
-const S={x:W/2,y:H/2,s:150,roll:0,ang:0,len:300,pinch:0,vis:0,spin:0};
-const m4=new THREE.Matrix4(),eu=new THREE.Euler(),hint=$('#hint');let hintTxt='';
-const TIPS=['✋/✊ o‘lcham · 🤏 yoki 👏 qarsak — portlash · ✌️ ☝️ 👍 🤟 🤙 3 barmoq — shakllar · ⇆ surish — shakl · ⇅ rang/rejim','🙌 Ikki qo‘l orasida shakl · 🤏 tez aylanadi · ✌️ ☝️ 👍 🤟 — shakl turi · ⇆ ⇅ surish','🤏 Chimchilab havoda chizing · ⇅ yuqoriga — rang, pastga — rejim'];
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE = '${CACHE_NAME}';
+          self.addEventListener('install', e => { self.skipWaiting(); });
+          self.addEventListener('activate', e => {
+            e.waitUntil(
+              caches.keys().then(keys => Promise.all(
+                keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+              )).then(() => self.clients.claim())
+            );
+          });
+          self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              caches.match(e.request).then(cached => {
+                const networkFetch = fetch(e.request).then(res => {
+                  if (res && (res.status === 200 || res.type === 'opaque')) {
+                    const copy = res.clone();
+                    caches.open(CACHE).then(c => c.put(e.request, copy));
+                  }
+                  return res;
+                }).catch(() => cached);
+                return cached || networkFetch;
+              })
+            );
+          });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {}
+      }
+    })();
 
-function update(dt,t){
- const live=performance.now()-lastSeen<400,n=live?hs.length:0,mn=Math.min(W,H);
- let tx=W/2,ty=H/2,ts=mn*(.2+.015*Math.sin(t*1.5)),tr=0,ta=0,tl=0,tv=0,tp=0;
- if(n==1){const h=hs[0];tx=h.cx;ty=h.cy;ts=Math.min(h.ps*(.9+3.3*h.open),mn*.8);tr=ta=-h.roll;tl=Math.min(h.ps*(2.6+2.2*h.open),mn);tv=1;tp=h.pinch}
- else if(n>1){const a=hs[0],b=hs[1],dx=b.cx-a.cx,dy=b.cy-a.cy,d=Math.hypot(dx,dy);
-  tx=(a.cx+b.cx)/2;ty=(a.cy+b.cy)/2;ta=tr=Math.atan2(-dy,dx);ts=Math.min(d/2*(.7+.5*(a.open+b.open)/2),mn*.9);tl=d*1.15;tv=1;tp=Math.max(a.pinch,b.pinch)}
- const k=1-Math.exp(-dt*(n?16:5)),ks=1-Math.exp(-dt*10);
- S.x+=(tx-S.x)*k;S.y+=(ty-S.y)*k;S.s+=(ts-S.s)*ks;if(tl)S.len+=(tl-S.len)*ks;
- S.roll+=wrap(tr-S.roll)*ks;S.ang+=wrap(ta-S.ang)*k;
- S.pinch+=(tp-S.pinch)*(1-Math.exp(-dt*12));S.vis+=(tv-S.vis)*(1-Math.exp(-dt*8));
- S.spin+=dt*(.7+S.pinch*5);
- mix=Math.min(1,mix+dt*1.4);
- for(let i=1;i<4;i++)U['c'+i].value.lerp(tc[i-1],1-Math.exp(-dt*4));
- U.uT.value=t;U.uMix.value=mix;U.uS.value=S.s;S.shock=(S.shock||0)*Math.exp(-dt*2.5);U.uB.value=Math.max(S.pinch*.9,S.shock*1.5);U.uC.value.set(S.x,H-S.y,0);
- U.uPx.value=dpr*Math.min(2,Math.max(.9,mn/420))*(SZ<160?1.3:1);
- U.uRot.value.setFromMatrix4(m4.makeRotationFromEuler(eu.set((.5-S.y/H)*.7+.2*Math.sin(t*.4),(S.x/W-.5)*.9,S.roll,'XYZ')));
- pts.visible=ph.visible=mode===0;pr.visible=mode===1&&S.vis>.02;
- if(pr.visible){const L=Math.max(S.len,1)*S.vis,rad=Math.min(Math.max(L*.17,8),mn*.22);
-  pr.position.set(S.x,H-S.y,0);pr.rotation.z=S.ang;pm.scale.set(L,rad,rad);pm.rotation.x=S.spin}
- const ht=n?TIPS[mode]:'✋ Qo‘l(lar)ingizni kameraga ko‘rsating';
- if(ht!==hintTxt){hint.textContent=hintTxt=ht}
- gesture(dt,n);audioTick();if(mode===2)trail(dt,t,n);else if(trailOn)clearTrail();
-}
+    // 2. EKRAN YONBOSH (LANDSCAPE) FUNKSIYASI
+    let manualLandscape = false;
 
-/* ---------- Skelet ---------- */
-const sk=$('#sk'),sx=sk.getContext('2d');
-const CON=[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
-function drawSk(){
- sx.setTransform(dpr,0,0,dpr,0,0);sx.clearRect(0,0,W,H);
- if(!showSk||performance.now()-lastSeen>400)return;
- sx.lineWidth=2;sx.lineCap=sx.lineJoin='round';sx.strokeStyle='rgba(255,200,140,.55)';sx.fillStyle='#fff';
- for(const h of hs){
-  sx.beginPath();for(const c of CON)c.forEach((i,j)=>{const q=h.p[i];j?sx.lineTo(q[0],q[1]):sx.moveTo(q[0],q[1])});sx.stroke();
-  sx.beginPath();for(const i of[4,8,12,16,20]){const q=h.p[i];sx.moveTo(q[0]+4,q[1]);sx.arc(q[0],q[1],4,0,6.2832)}sx.fill();
- }
-}
+    async function toggleLandscape() {
+      const rotBtn = document.getElementById('rotBtn');
+      const statusText = document.getElementById('statusText');
 
-/* ---------- Havoda chizish ---------- */
-const tr=$('#tr'),tx=tr.getContext('2d');let prevT=[],trailOn=false;
-function trail(dt,t,n){
- trailOn=true;tx.setTransform(dpr,0,0,dpr,0,0);
- tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,'+Math.min(1,dt*.9)+')';tx.fillRect(0,0,W,H);
- tx.globalCompositeOperation='lighter';tx.lineCap='round';
- hs.forEach((h,i)=>{
-  if(!n||h.pinch<.55){prevT[i]=null;return}
-  let q=[(h.p[4][0]+h.p[8][0])/2,(h.p[4][1]+h.p[8][1])/2];const o=prevT[i];
-  if(o){q=[o[0]+(q[0]-o[0])*.6,o[1]+(q[1]-o[1])*.6];tx.strokeStyle='hsl('+((t*60+i*140)%360)+',100%,62%)';tx.shadowColor=tx.strokeStyle;tx.shadowBlur=18;tx.lineWidth=6;tx.beginPath();tx.moveTo(o[0],o[1]);tx.lineTo(q[0],q[1]);tx.stroke()}
-  prevT[i]=q;
- });
-}
-function clearTrail(){tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tr.width,tr.height);trailOn=false;prevT=[]}
+      try {
+        // Fullscreen va Screen Orientation API orqali haqiqiy yonbosh holatga o'tkazish
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen().catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          const isCurrentlyLand = screen.orientation.type.startsWith('landscape');
+          if (!isCurrentlyLand) {
+            await screen.orientation.lock('landscape');
+            rotBtn.textContent = '📱 Tik holat';
+            resize();
+            return;
+          } else {
+            await screen.orientation.lock('portrait');
+            rotBtn.textContent = '🔄 Yonbosh';
+            resize();
+            return;
+          }
+        }
+      } catch (e) {
+        // Agar brauzer lock qilishga ruxsat bermasa, virtual yonbosh (90° burish + kattalashtirish) ishlaydi
+      }
 
-/* ---------- Ishoralar (ushlab turilganda ishlaydi) ---------- */
-const SHAPE_N=['Galaktika','Sfera','Yurak','Halqa','Yulduz','Saturn','Girdob','Gul'],PRISM_N=['Uchburchak prizma','To‘rtburchak','Oltiburchak','Silindr'],PAL_N=['Olov','Muz','Zumrad','Pushti','Oltin','Aurora'],MODE_N=['✨ Zarra','🔷 Prizma','✍️ Chizish'],SEG=[3,4,6,24];
-let gk='',gt=0,armed=true,segI=0;
-function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),1400)}
-function nextShape(d,i){d=d||1;if(mode===1){segI=i==null?(segI+d+4)%4:i%4;mkPrism(SEG[segI]);toast('🔷 '+PRISM_N[segI])}else{shapeI=i==null?(shapeI+d+shapes.length)%shapes.length:i;setShape(shapeI);setMode(0);toast('🌀 '+SHAPE_N[shapeI])}sfx('shape')}
-function nextColor(){palI=(palI+1)%PAL.length;setPal();toast('🎨 '+PAL_N[palI]);sfx('color')}
-function nextMode(){setMode((mode+1)%3);toast(MODE_N[mode]);sfx('shape')}
-const GS={peace:2,point:3,thumb:4,rock:1,call:5,three:6};let sw=[],swT=0,gh=[],sg='',dh=[],clT=0;
-function gesture(dt,n){
- const raw=n&&mode!==2?(hs.map(h=>h.g).find(x=>GS[x]!=null)||''):'',cnt={};gh.push(raw);if(gh.length>12)gh.shift();gh.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(const k in cnt)if(cnt[k]>=9)sg=k;const g=sg;
- if(g!==gk){gk=g;gt=0;armed=true}else if(g&&armed&&(gt+=dt)>.5){armed=false;nextShape(1,GS[g])}
- const now=performance.now(),h=n&&hs.find(x=>x.g==='open');
- if(n>1){const r=Math.hypot(hs[1].cx-hs[0].cx,hs[1].cy-hs[0].cy)/(hs[0].ps+hs[1].ps);dh.push([now,r]);while(now-dh[0][0]>400)dh.shift();
-  if(now>clT&&r<.9&&dh.some(x=>x[1]>2.2)){clT=now+900;dh=[];S.shock=1;sfx('boom')}}else dh=[];
- if(!h){sw=[];return}
- sw.push([now,h.cx,h.cy]);while(now-sw[0][0]>280)sw.shift();
- if(now<swT||sw.length<4)return;
- const dx=h.cx-sw[0][1],dy=h.cy-sw[0][2];
- if(Math.abs(dx)>W*.4&&Math.abs(dx)>2*Math.abs(dy)){if(mode===2)return;swT=now+900;sw=[];sfx('swipe',dx);nextShape(dx>0?1:-1)}
- else if(Math.abs(dy)>H*.4&&Math.abs(dy)>2*Math.abs(dx)){swT=now+900;sw=[];sfx('swipe',-dy);dy<0?nextColor():nextMode()}
-}
+      manualLandscape = !manualLandscape;
+      rotBtn.textContent = manualLandscape ? '📱 Tik holat' : '🔄 Yonbosh';
+      if (manualLandscape) {
+        statusText.textContent = 'Yonbosh rejim (Kattalashtirilgan)';
+      } else {
+        statusText.textContent = cameraActive ? 'Kamera AI faol • Imo-ishora' : 'Offline tayyor • Sensor rejim';
+      }
+      resize();
+    }
 
-/* ---------- Ovoz: sintez + reverb + kompressor + stereo ---------- */
-let ac=null,mg=null,ad=null,bus=null,hum=null,nb=null,muted=false,pb=false,ta=0;
-const SC=[];for(let o=0;o<3;o++)[0,3,5,7,10].forEach(s=>SC.push(110*Math.pow(2,(s+12*o)/12)));
-function audioInit(){
- if(ac){ac.resume();return}
- const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
- ac=new C();mg=ac.createGain();bus=ac.createGain();
- const cp=ac.createDynamicsCompressor(),cv=ac.createConvolver(),rg=ac.createGain(),L=ac.sampleRate*2.4|0,ir=ac.createBuffer(2,L,ac.sampleRate);
- for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.8)}
- cv.buffer=ir;rg.gain.value=.38;bus.connect(mg);bus.connect(cv);cv.connect(rg);rg.connect(mg);
- cp.threshold.value=-14;cp.ratio.value=5;mg.connect(cp);cp.connect(ac.destination);ad=ac.createMediaStreamDestination();cp.connect(ad);
- nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- const f=ac.createBiquadFilter(),g=ac.createGain(),pn=ac.createStereoPanner?ac.createStereoPanner():null,lf=ac.createOscillator(),lg=ac.createGain();
- f.type='lowpass';f.Q.value=4;g.gain.value=0;
- const os=['sawtooth','sawtooth','sine'].map((t,i)=>{const o=ac.createOscillator();o.type=t;o.detune.value=[-9,9,0][i];o.connect(f);o.start();return o});
- lf.frequency.value=.23;lg.gain.value=160;lf.connect(lg);lg.connect(f.frequency);lf.start();
- f.connect(g);if(pn){g.connect(pn);pn.connect(bus)}else g.connect(bus);
- hum={os,f,g,pn};
-}
-function bell(f,T,v){
- const o=ac.createOscillator(),m=ac.createOscillator(),mn=ac.createGain(),g=ac.createGain();
- o.frequency.value=f;m.frequency.value=f*2.01;mn.gain.value=f*1.3;m.connect(mn);mn.connect(o.frequency);
- g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(v,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+1.3);
- o.connect(g);g.connect(bus);o.start(T);m.start(T);o.stop(T+1.4);m.stop(T+1.4);
-}
-function noise(T,d,t,f0,f1,v,pan){
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),pn=ac.createStereoPanner?ac.createStereoPanner():null;
- s.buffer=nb;s.loop=true;f.type=t;f.Q.value=2;f.frequency.setValueAtTime(f0,T);f.frequency.exponentialRampToValueAtTime(f1,T+d);
- g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(v,T+d*.3);g.gain.exponentialRampToValueAtTime(.0001,T+d);
- s.connect(f);f.connect(g);if(pn){pn.pan.setValueAtTime(pan[0],T);pn.pan.linearRampToValueAtTime(pan[1],T+d);g.connect(pn);pn.connect(bus)}else g.connect(bus);
- s.start(T);s.stop(T+d+.05);
-}
-function sfx(k,dir){
- if(!ac)return;const T=ac.currentTime;
- if(k==='shape'){const b=4+(shapeI*2)%6;[0,2,4].forEach((s,i)=>bell(SC[b+s],T+i*.07,.11))}
- else if(k==='color'){bell(SC[12],T,.08);bell(SC[14],T+.06,.06)}
- else if(k==='boom'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,T);o.frequency.exponentialRampToValueAtTime(30,T+.7);g.gain.setValueAtTime(.7,T);g.gain.exponentialRampToValueAtTime(.0001,T+.8);o.connect(g);g.connect(bus);o.start(T);o.stop(T+.85);noise(T,.6,'lowpass',2200,120,.5,[0,0])}
- else if(k==='swipe'){const d=dir>0?1:-1;noise(T,.5,'bandpass',d>0?500:2600,d>0?2600:500,.4,[-d*.8,d*.8])}
- else bell(1760,T,.05);
-}
-function audioTick(){
- if(!ac||++ta%3)return;
- const T=ac.currentTime,y=Math.min(.999,Math.max(0,1-S.y/H)),n=SC[(y*12|0)+2]*(mode===1?1.5:1),k=.09;
- hum.os[0].frequency.setTargetAtTime(n,T,k);hum.os[1].frequency.setTargetAtTime(n,T,k);hum.os[2].frequency.setTargetAtTime(n/2,T,k);
- hum.f.frequency.setTargetAtTime(350+S.pinch*2400+S.s*2.5,T,.1);
- hum.g.gain.setTargetAtTime(S.vis*.07*(.45+S.s/Math.min(W,H)),T,.15);
- if(hum.pn)hum.pn.pan.setTargetAtTime(Math.max(-1,Math.min(1,S.x/W*2-1))*.8,T,.1);
- if(S.pinch>.75&&!pb&&mode!==2){pb=true;sfx('boom')}else if(S.pinch<.4)pb=false;
-}
+    // Telefonni fizik aylantirganda avtomatik moslash
+    window.addEventListener('orientationchange', () => {
+      manualLandscape = false;
+      setTimeout(resize, 120);
+    });
 
-/* ---------- Rasm va video (kamera + effektlar birga) ---------- */
-const cc=document.createElement('canvas'),cg=cc.getContext('2d');let mr=null,chunks=[],snap=false,recT=0;
-function compose(){
- const s=Math.min(1,1280/Math.max(W,H)),cw=W*s|0,ch=H*s|0;
- if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}
- const vw=video.videoWidth||640,vh=video.videoHeight||480,k=Math.max(W/vw,H/vh);
- cg.setTransform(s,0,0,s,0,0);cg.fillStyle='#05060d';cg.fillRect(0,0,W,H);
- cg.save();if(mir){cg.translate(W,0);cg.scale(-1,1)}cg.drawImage(video,(W-vw*k)/2,(H-vh*k)/2,vw*k,vh*k);cg.restore();
- cg.fillStyle='rgba(0,0,0,.58)';cg.fillRect(0,0,W,H);cg.drawImage(renderer.domElement,0,0,W,H);cg.drawImage(tr,0,0,W,H);
-}
-function save(b,ext){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hand-magic-'+Date.now()+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#snap').onclick=()=>{if(!hands)return;snap=true;sfx('click')};
-$('#rec').onclick=()=>{
- if(mr){mr.stop();return}
- if(!window.MediaRecorder||!hands){toast('Video yozish mavjud emas');return}
- compose();const st=cc.captureStream(30);if(ad)ad.stream.getAudioTracks().forEach(t=>st.addTrack(t));
- const mt=['video/webm;codecs=vp9,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
- mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});chunks=[];
- mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- mr.onstop=()=>{const ty=mr.mimeType||'video/webm';save(new Blob(chunks,{type:ty}),ty.includes('mp4')?'mp4':'webm');mr=null;$('#rec').classList.remove('on');$('#rec').textContent='⏺';toast('🎬 Video saqlandi')};
- mr.start(500);recT=performance.now();$('#rec').classList.add('on');$('#rec').textContent='⏹';sfx('click');
-};
-$('#snd').onclick=e=>{if(!ac)return;muted=!muted;mg.gain.value=muted?0:1;e.currentTarget.textContent=muted?'🔇':'🔊'};
+    // 3. 3D ZARRACHALAR VA RENDERER
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-/* ---------- O‘lcham, sikl ---------- */
-function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);cam.right=W;cam.top=H;cam.updateProjectionMatrix();sk.width=tr.width=W*dpr;sk.height=tr.height=H*dpr}
-addEventListener('resize',resize);resize();
-let last=performance.now(),fc=0,ft=last,lowC=0,qual=1;
-function loop(now){
- requestAnimationFrame(loop);
- const dt=Math.min(.05,(now-last)/1000);last=now;
- update(dt,now/1000);sim(dt);renderer.render(scene,cam);drawSk();
- if(mr||snap){compose();if(snap){snap=false;cc.toBlob(b=>{save(b,'png');toast('📸 Rasm saqlandi')})}}
- fc++;if(now-ft>500){const f=fc*1000/(now-ft);$('#fps').textContent=(mr?'● '+((now-recT)/1000|0)+' s  ':'')+Math.round(f)+' FPS';fc=0;ft=now;if(f<28&&hands){if(++lowC>4){lowC=0;if(qual>.45){qual*=.75;geo.setDrawRange(0,N*qual|0)}else if(dpr>1){dpr=1;renderer.setPixelRatio(1);resize()}}}else lowC=0}
-}
-requestAnimationFrame(loop);
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-/* ---------- Kuzatuv sikli ---------- */
-let busy=false,lastV=-1;
-async function track(){
- if(!busy&&video.readyState>=2&&video.currentTime!==lastV){busy=true;lastV=video.currentTime;try{await hands.send({image:video})}catch(e){}busy=false}
- video.requestVideoFrameCallback?video.requestVideoFrameCallback(track):requestAnimationFrame(track);
-}
-async function initTracker(){
- try{
-  const MV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',M=await import(MV+'/vision_bundle.mjs'),fs=await M.FilesetResolver.forVisionTasks(MV+'/wasm');
-  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.6,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
-  let hl;try{hl=await M.HandLandmarker.createFromOptions(fs,o('GPU'))}catch(e){hl=await M.HandLandmarker.createFromOptions(fs,o('CPU'))}
-  let er=0,cpu=false;
-  return{send:async x=>{try{onResults({multiHandLandmarks:hl.detectForVideo(x.image,performance.now()).landmarks});er=0}catch(e){if(++er>8&&!cpu){cpu=true;hl=await M.HandLandmarker.createFromOptions(fs,o('CPU'));er=0}}}};
- }catch(e){
-  if(typeof Hands==='undefined')throw Error('MediaPipe yuklanmadi. Internetni tekshiring.');
-  const h=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
-  h.setOptions({maxNumHands:2,modelComplexity:mobile?0:1,minDetectionConfidence:.6,minTrackingConfidence:.55});h.onResults(onResults);await h.initialize();return h;
- }
-}
-let facing='user',stream=null;
-async function openCam(){
- if(stream)stream.getTracks().forEach(t=>t.stop());
- stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:60,min:24}}});
- video.srcObject=stream;await video.play();mir=facing==='user';video.style.transform=mir?'':'none';
-}
-$('#go').onclick=async()=>{
- const m=$('#msg');
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('Kamera faqat HTTPS (yoki localhost) orqali ishlaydi.');
-  audioInit();m.textContent='Kamera yoqilmoqda…';
-  await openCam();
-  m.textContent='Qo‘l modeli yuklanmoqda…';
-  hands=await initTracker();
-  $('#start').classList.add('hide');track();if(!simOK){setMode(1);toast('⚠️ Bu qurilmada zarra fizikasi yo‘q: Prizma va Chiz rejimlari ishlaydi')}try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}
- }catch(e){m.textContent=e.name==='NotAllowedError'?'Kameraga ruxsat berilmadi. Brauzer sozlamalarida yoqing.':(e.message||'Xatolik yuz berdi.')}
-};
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * 2400 - 1200,
+      y: Math.random() * 2400 - 1200,
+      z: Math.random() * 900 + 100,
+      size: Math.random() * 1.6 + 0.4,
+      twinkle: Math.random() * Math.PI * 2
+    }));
 
-/* ---------- Tugmalar ---------- */
-const mb=document.querySelectorAll('[data-m]');
-const setMode=m=>{mode=m;mb.forEach(b=>b.classList.toggle('on',+b.dataset.m===m));hintTxt=''};
-mb.forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
-$('#shape').onclick=()=>nextShape();$('#color').onclick=nextColor;
-$('#cam').onclick=async()=>{if(!hands)return;facing=facing==='user'?'environment':'user';
- try{await openCam();toast(mir?'📷 Old kamera':'📷 Orqa kamera')}catch(e){facing=facing==='user'?'environment':'user';openCam().catch(()=>{});toast('Kamera almashmadi')}};
-$('#skel').onclick=e=>{showSk=!showSk;e.currentTarget.classList.toggle('on',showSk)};
-if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage&&navigator.storage.persist&&navigator.storage.persist()});
-})();
-</script>
+    const COUNT = 480;
+    const particles = [];
+
+    for (let i = 0; i < COUNT; i++) {
+      const phi = Math.acos(1 - 2 * (i + 0.5) / COUNT);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const sx = Math.sin(phi) * Math.cos(theta);
+      const sy = Math.sin(phi) * Math.sin(theta);
+      const sz = Math.cos(phi);
+
+      particles.push({
+        x: sx * 150, y: sy * 150, z: sz * 150,
+        px: sx * 150, py: sy * 150, pz: sz * 150,
+        sx, sy, sz,
+        seed: Math.random() * Math.PI * 2,
+        speed: 0.6 + Math.random() * 0.9,
+        lane: (Math.random() - 0.5) * 2,
+        rainX: (Math.random() - 0.5) * 480,
+        rainY: (Math.random() - 0.5) * 520,
+        rainZ: (Math.random() - 0.5) * 320,
+        isGreen: i % 3 !== 0
+      });
+    }
+
+    let currentMode = 0;
+    const modeNames = [
+      "🖐️ Ochiq kaft: Lotus Sfera",
+      "✌️ Ikki barmoq: Oqim to'lqini",
+      "✊ Musht: Energiya shari",
+      "☝️ Bir barmoq: Qilichlar yomg'iri"
+    ];
+
+    let handTarget = { x: 0, y: 0, rotY: 0, rotX: 0 };
+    let handCurrent = { x: 0, y: 0, rotY: 0, rotX: 0 };
+
+    function setMode(m) {
+      if (currentMode === m) return;
+      currentMode = m;
+      document.getElementById('modeToast').textContent = modeNames[m];
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mode) === m);
+      });
+    }
+
+    let isDragging = false;
+    let lastTouch = { x: 0, y: 0 };
+
+    canvas.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastTouch = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      let dx = e.clientX - lastTouch.x;
+      let dy = e.clientY - lastTouch.y;
+      lastTouch = { x: e.clientX, y: e.clientY };
+
+      if (manualLandscape) {
+        const tmp = dx;
+        dx = dy;
+        dy = -tmp;
+      }
+
+      handTarget.rotY += dx * 0.008;
+      handTarget.rotX += dy * 0.008;
+      handTarget.x = Math.max(-180, Math.min(180, handTarget.x + dx * 0.6));
+      handTarget.y = Math.max(-180, Math.min(180, handTarget.y + dy * 0.6));
+    });
+
+    canvas.addEventListener('pointerup', () => { isDragging = false; });
+
+    canvas.addEventListener('dblclick', () => {
+      setMode((currentMode + 1) % 4);
+    });
+
+    // 4. MEDIAPIPE HANDS
+    let cameraActive = false;
+    let videoEl = document.getElementById('cam');
+    let handsDetector = null;
+    let streamRef = null;
+
+    function detectGesture(lm) {
+      const indexUp = lm[8].y < lm[6].y;
+      const middleUp = lm[12].y < lm[10].y;
+      const ringUp = lm[16].y < lm[14].y;
+      const pinkyUp = lm[20].y < lm[18].y;
+
+      const upCount = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
+      if (indexUp && !middleUp && !ringUp && !pinkyUp) return 3;
+      if (upCount === 0) return 2;
+      if (indexUp && middleUp && !ringUp && !pinkyUp) return 1;
+      if (upCount >= 4) return 0;
+
+      return currentMode;
+    }
+
+    async function toggleCamera() {
+      const btn = document.getElementById('camBtn');
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      if (cameraActive) {
+        cameraActive = false;
+        if (streamRef) streamRef.getTracks().forEach(t => t.stop());
+        videoEl.style.display = 'none';
+        btn.textContent = '📷 Kamera AI';
+        dot.className = 'dot warn';
+        statusText.textContent = 'Offline tayyor • Sensor rejim';
+        return;
+      }
+
+      if (typeof Hands === 'undefined') {
+        statusText.textContent = 'Offline rejim: AI kutubxona keshlanmagan';
+        return;
+      }
+
+      try {
+        statusText.textContent = 'Kamera ochilmoqda...';
+        streamRef = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+          audio: false
+        });
+        videoEl.srcObject = streamRef;
+        await videoEl.play();
+        videoEl.style.display = 'block';
+
+        if (!handsDetector) {
+          handsDetector = new Hands({
+            locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+          });
+          handsDetector.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 0,
+            minDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.55
+          });
+          handsDetector.onResults(results => {
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+              const lm = results.multiHandLandmarks[0];
+              const g = detectGesture(lm);
+              setMode(g);
+              const cx = (0.5 - lm[9].x) * 260;
+              const cy = (lm[9].y - 0.5) * 220;
+              handTarget.x = cx;
+              handTarget.y = cy;
+              handTarget.rotY = (0.5 - lm[9].x) * 2.2;
+              handTarget.rotX = (lm[9].y - 0.5) * 1.6;
+            }
+          });
+        }
+
+        cameraActive = true;
+        btn.textContent = '⏹️ Yopish';
+        dot.className = 'dot';
+        statusText.textContent = 'Kamera AI faol • Imo-ishora';
+
+        async function processFrame() {
+          if (!cameraActive) return;
+          if (videoEl.readyState >= 2) {
+            await handsDetector.send({ image: videoEl });
+          }
+          requestAnimationFrame(processFrame);
+        }
+        processFrame();
+      } catch (err) {
+        statusText.textContent = 'Kamera ruxsati yo\'q • Sensor faol';
+      }
+    }
+
+    // 5. ASOSIY ANIMATSIYA LOOP
+    let time = 0;
+
+    function rotate3D(x, y, z, rx, ry) {
+      let cosY = Math.cos(ry), sinY = Math.sin(ry);
+      let x1 = x * cosY - z * sinY;
+      let z1 = z * cosY + x * sinY;
+      let cosX = Math.cos(rx), sinX = Math.sin(rx);
+      let y2 = y * cosX - z1 * sinX;
+      let z2 = z1 * cosX + y * sinX;
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function animate() {
+      time += 0.022;
+
+      handCurrent.x += (handTarget.x - handCurrent.x) * 0.08;
+      handCurrent.y += (handTarget.y - handCurrent.y) * 0.08;
+      handCurrent.rotY += (handTarget.rotY - handCurrent.rotY) * 0.08;
+      handCurrent.rotX += (handTarget.rotX - handCurrent.rotX) * 0.08;
+
+      if (!isDragging && !cameraActive) {
+        handTarget.rotY += 0.005;
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#03050a';
+      ctx.fillRect(0, 0, W, H);
+
+      // Virtual yonbosh bo'lsa sahnani 90 gradus buramiz
+      let viewW = W;
+      let viewH = H;
+      if (manualLandscape) {
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.translate(-H / 2, -W / 2);
+        viewW = H;
+        viewH = W;
+      }
+
+      const isLandscapeView = manualLandscape || (W > H);
+      // Yonbosh rejimda zarrachalar va shakllar kattaroq ko'rinadi (1.32x bonus masshtab)
+      const landscapeBoost = isLandscapeView ? 1.32 : 1.0;
+      const scaleFactor = (Math.min(viewW, viewH) / 400) * landscapeBoost;
+
+      const cx = viewW / 2 + handCurrent.x;
+      const cy = viewH / 2 + handCurrent.y;
+      const fov = 460;
+
+      for (let s of stars) {
+        const alpha = 0.25 + 0.35 * Math.sin(time * 2 + s.twinkle);
+        const sx = (s.x / (s.z * 0.004)) + viewW / 2;
+        const sy = (s.y / (s.z * 0.004)) + viewH / 2;
+        if (sx >= 0 && sx <= viewW && sy >= 0 && sy <= viewH) {
+          ctx.fillStyle = `rgba(200, 225, 255, ${alpha.toFixed(2)})`;
+          ctx.fillRect(sx, sy, s.size, s.size);
+        }
+      }
+
+      if (currentMode === 3) {
+        ctx.save();
+        ctx.beginPath();
+        const haloW = 145 * scaleFactor;
+        const haloH = 34 * scaleFactor;
+        ctx.ellipse(cx, cy - 145 * scaleFactor, haloW, haloH, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < COUNT; i++) {
+        const p = particles[i];
+        p.px = p.x;
+        p.py = p.y;
+        p.pz = p.z;
+
+        let tx = 0, ty = 0, tz = 0;
+
+        if (currentMode === 0) {
+          const pulse = 1 + 0.06 * Math.sin(time * 2.5 + p.seed);
+          const petal = 1 + 0.16 * Math.sin(6 * Math.atan2(p.sy, p.sx) + time);
+          const r = 135 * scaleFactor * pulse * petal;
+          tx = p.sx * r;
+          ty = p.sy * r;
+          tz = p.sz * r;
+        } else if (currentMode === 1) {
+          const flowT = (time * 1.4 + i * 0.025) % (Math.PI * 2);
+          const spreadW = isLandscapeView ? 520 : 380;
+          const waveX = ((i / COUNT) - 0.5) * spreadW * scaleFactor;
+          const waveY = Math.sin(waveX * 0.016 + time * 2.4) * 58 * scaleFactor + p.lane * 36 * scaleFactor;
+          const waveZ = Math.cos(waveX * 0.015 + time * 2.0) * 75 * scaleFactor + Math.sin(flowT) * 25;
+          tx = waveX;
+          ty = waveY;
+          tz = waveZ;
+        } else if (currentMode === 2) {
+          const twist = time * 3.2 + p.sy * 3.5;
+          const r = 112 * scaleFactor;
+          const rx = p.sx * Math.cos(twist) - p.sz * Math.sin(twist);
+          const rz = p.sz * Math.cos(twist) + p.sx * Math.sin(twist);
+          tx = rx * r;
+          ty = p.sy * r;
+          tz = rz * r;
+        } else {
+          p.rainY -= (3.6 + p.speed * 2.8) * scaleFactor;
+          if (p.rainY < -250 * scaleFactor) {
+            p.rainY = 250 * scaleFactor;
+          }
+          const rainSpread = isLandscapeView ? 1.35 : 1.0;
+          tx = p.rainX * scaleFactor * rainSpread;
+          ty = p.rainY;
+          tz = p.rainZ * scaleFactor;
+        }
+
+        const lerpSpeed = currentMode === 3 ? 0.25 : 0.11;
+        p.x += (tx - p.x) * lerpSpeed;
+        p.y += (ty - p.y) * lerpSpeed;
+        p.z += (tz - p.z) * lerpSpeed;
+
+        const rotX = currentMode === 3 ? 0.12 : handCurrent.rotX;
+        const rotY = currentMode === 3 ? handCurrent.rotY * 0.35 : handCurrent.rotY;
+        const cur3D = rotate3D(p.x, p.y, p.z, rotX, rotY);
+
+        const persp = fov / (fov + cur3D.z + 220);
+        if (persp <= 0.05) continue;
+
+        const screenX = cx + cur3D.x * persp;
+        const screenY = cy + cur3D.y * persp;
+
+        let tailX = screenX;
+        let tailY = screenY;
+
+        if (currentMode === 0) {
+          tailX = cx + cur3D.x * 0.84 * persp;
+          tailY = cy + cur3D.y * 0.84 * persp;
+        } else if (currentMode === 1) {
+          const prev3D = rotate3D(p.px, p.py, p.pz, rotX, rotY);
+          tailX = cx + prev3D.x * persp - 6 * persp;
+          tailY = cy + prev3D.y * persp;
+        } else if (currentMode === 2) {
+          const prev3D = rotate3D(p.px, p.py, p.pz, rotX, rotY);
+          tailX = cx + prev3D.x * persp;
+          tailY = cy + prev3D.y * persp;
+        } else {
+          const swordLen = (24 + p.speed * 14) * persp * scaleFactor;
+          tailX = screenX;
+          tailY = screenY + swordLen;
+
+          const guardY = screenY + swordLen * 0.72;
+          const guardW = 4.2 * persp * scaleFactor;
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = Math.max(1.2, 1.8 * persp * (isLandscapeView ? 1.15 : 1));
+          ctx.beginPath();
+          ctx.moveTo(screenX - guardW, guardY);
+          ctx.lineTo(screenX + guardW, guardY);
+          ctx.stroke();
+        }
+
+        const depthAlpha = Math.min(1, Math.max(0.22, persp * 0.9));
+        if (currentMode === 3) {
+          ctx.strokeStyle = p.isGreen
+            ? `rgba(74, 222, 128, ${depthAlpha.toFixed(2)})`
+            : `rgba(250, 204, 21, ${depthAlpha.toFixed(2)})`;
+        } else {
+          ctx.strokeStyle = p.isGreen
+            ? `rgba(52, 211, 153, ${depthAlpha.toFixed(2)})`
+            : `rgba(253, 224, 71, ${depthAlpha.toFixed(2)})`;
+        }
+
+        const thicknessBoost = isLandscapeView ? 1.2 : 1.0;
+        ctx.lineWidth = Math.max(1.3, (currentMode === 3 ? 2.4 : 2.2) * persp * thicknessBoost);
+        ctx.beginPath();
+        ctx.moveTo(screenX, screenY);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
 </body>
 </html>
